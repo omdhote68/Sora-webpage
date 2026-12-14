@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoraSignals: crypto arbitrage, after fees</title>
+<meta name="description" content="Find crypto price gaps across CEXs and DEXs and see which ones are still profitable after trading, withdrawal and network fees.">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="logo" href="#"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="var(--blue)"/><path d="M7 18h8M13 10h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>SoraSignals</a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="#how">How it works</a><a href="#scanner">Scanner</a><a href="#features">Features</a><a href="#exchanges">Exchanges</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+      <button id="theme" class="ghost" type="button">Dark theme</button>
+      <a class="btn small" href="https://sorasignals.com">Start free</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero wrap">
+  <div>
+    <h1>A price gap isn't profit until the fees are paid.</h1>
+    <p class="lead">SoraSignals compares the same coin across centralized and decentralized exchanges, then shows which gaps still pay after trading, withdrawal and network costs.</p>
+    <div class="actions">
+      <a class="btn" href="https://sorasignals.com">Start free</a>
+      <a class="btn ghost" href="#scanner">Try the sample scanner</a>
+    </div>
+    <p class="note">No exchange API keys and no access to your funds. You place every trade yourself.</p>
+  </div>
+  <form class="calc" aria-labelledby="calc-h" onsubmit="return false">
+    <h2 id="calc-h">Does this gap pay?</h2>
+    <label for="size">Trade size <output id="size-o" for="size"></output></label>
+    <input id="size" type="range" min="100" max="10000" step="100" value="2000">
+    <label for="gap">Price gap <output id="gap-o" for="gap"></output></label>
+    <input id="gap" type="range" min="0.1" max="3" step="0.05" value="0.9">
+    <dl>
+      <div><dt>Gross gap</dt><dd id="gross"></dd></div>
+      <div><dt>Trading fees (0.1% each side)</dt><dd id="f-trade"></dd></div>
+      <div><dt>Withdrawal fee</dt><dd id="f-wd"></dd></div>
+      <div><dt>Network fee</dt><dd id="f-net"></dd></div>
+      <div class="total"><dt>Net result</dt><dd id="net"></dd></div>
+    </dl>
+    <div class="meter" aria-hidden="true"><i id="eaten"></i><i id="kept"></i></div>
+    <p id="verdict" class="verdict" aria-live="polite"></p>
+    <p class="fine">Sample fees for illustration. Slippage is not included here.</p>
+  </form>
+</section>
+
+<section class="strip" aria-label="Coverage">
+  <ul class="wrap">
+    <li><b>20+</b> centralized exchanges</li>
+    <li><b>10+</b> decentralized exchanges</li>
+    <li><b>10+</b> blockchains</li>
+    <li><b>1s</b> data refresh</li>
+  </ul>
+</section>
+
+<section id="how" class="wrap section">
+  <h2>From price gap to decision</h2>
+  <ol class="steps">
+    <li><h3>Scan</h3><p>Prices and order books are tracked for the same coin on many exchanges.</p></li>
+    <li><h3>Subtract costs</h3><p>Trading, withdrawal and network fees come off the gross gap.</p></li>
+    <li><h3>Check depth</h3><p>The order book shows how much you can fill before the price moves against you.</p></li>
+    <li><h3>You execute</h3><p>Trade from your own exchange accounts. SoraSignals never holds your money.</p></li>
+  </ol>
+</section>
+
+<section id="scanner" class="wrap section">
+  <h2>Search, filter and open an opportunity</h2>
+  <p class="sub">A working demo with made-up numbers. Select a row to see its order book, execution plan and spread history.</p>
+  <div class="tools">
+    <label>Search coin <input id="q" type="search" placeholder="e.g. SOL"></label>
+    <label>Market <select id="type"><option value="">All</option><option value="CEX">CEX to CEX</option><option value="DEX">Involves a DEX</option></select></label>
+    <label>Sort by <select id="sort"><option value="net">Net profit %</option><option value="gross">Gross gap %</option><option value="coin">Coin name</option></select></label>
+    <label class="check"><input id="only" type="checkbox"> Watchlist only</label>
+  </div>
+  <div class="scanner">
+    <div class="list">
+      <table>
+        <thead><tr><th><span class="sr">Watch</span></th><th>Coin</th><th>Buy on, sell on</th><th class="num">Gross</th><th class="num">Net</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" hidden>No matches. Clear the search or turn off a filter.</p>
+    </div>
+    <article class="detail" aria-live="polite">
+      <h3 id="d-title"></h3>
+      <p id="d-route" class="sub"></p>
+      <h4>Order book depth</h4>
+      <div id="book" class="book"></div>
+      <h4>Execution planner</h4>
+      <label for="amt">Amount to trade (USDT)</label>
+      <input id="amt" type="number" min="100" step="100" value="1000" inputmode="numeric">
+      <p id="plan"></p>
+      <h4>Spread history, last 30 readings</h4>
+      <svg id="spark" viewBox="0 0 300 80" preserveAspectRatio="none" role="img"></svg>
+    </article>
+  </div>
+</section>
+
+<section id="features" class="wrap section">
+  <h2>Stay on a gap without staring at it</h2>
+  <div class="features">
+    <div class="alerts">
+      <h3>Alerts where you already are</h3>
+      <p>Get a Telegram message when an opportunity matches what you care about.</p>
+      <div class="msg"><b>SoraSignals bot</b><br>SOL/USDT: net +0.71% after fees<br>Buy KuCoin, sell Bybit<br><small>Sample alert</small></div>
+    </div>
+    <div><h3>Watchlist</h3><p>Star the pairs you follow and filter the scanner down to them.</p></div>
+    <div><h3>Community chat</h3><p>Compare notes with other traders about venues, delays and routes.</p></div>
+    <div><h3>Profit calculator</h3><p>Estimate your net return for your own trade size before you commit.</p></div>
+    <div><h3>Light and dark themes</h3><p>Read comfortably at your desk or at 2 a.m.</p></div>
+    <div><h3>Referral program</h3><p>Invite other traders. See current reward terms in your account.</p></div>
+    <div><h3>Blog</h3><p><a href="https://sorasignals.com/blog/is-crypto-arbitrage-profitable-2026">Is crypto arbitrage still profitable in 2026?</a></p></div>
+  </div>
+</section>
+
+<section id="exchanges" class="wrap section">
+  <h2>Exchanges and networks</h2>
+  <p class="sub">Over 20 centralized and over 10 decentralized exchanges, including:</p>
+  <ul class="chips"><li>Binance</li><li>OKX</li><li>Bybit</li><li>KuCoin</li><li>Gate.io</li><li>MEXC</li><li class="more">and more</li></ul>
+  <p class="sub">Transfers can use different networks, and each has its own fee. Common examples:</p>
+  <ul class="chips"><li>Ethereum</li><li>BNB Smart Chain</li><li>Tron</li><li>Solana</li><li>Arbitrum</li></ul>
+  <p class="fine">Network list is illustrative. Check each opportunity for the networks it actually supports.</p>
+</section>
+
+<section id="pricing" class="wrap section">
+  <h2>Plans</h2>
+  <p class="sub">Start free. Paid tiers and prices below are placeholders for this concept.</p>
+  <div class="plans">
+    <div><h3>Free</h3><p class="price">$0</p><ul><li>Browse opportunities</li><li>Search and filters</li><li>Watchlist</li></ul><a class="btn ghost" href="https://sorasignals.com">Start free</a></div>
+    <div class="featured"><h3>Pro <small>sample</small></h3><p class="price">$29<span> / month</span></p><ul><li>Everything in Free</li><li>Telegram alerts</li><li>Depth and execution planner</li></ul><a class="btn" href="https://sorasignals.com">See current plans</a></div>
+    <div><h3>Desk <small>sample</small></h3><p class="price">$99<span> / month</span></p><ul><li>Everything in Pro</li><li>More alert rules</li><li>Priority support</li></ul><a class="btn ghost" href="https://sorasignals.com">See current plans</a></div>
+  </div>
+</section>
+
+<section id="faq" class="wrap section faq">
+  <h2>Questions traders ask first</h2>
+  <details><summary>What is crypto arbitrage?</summary><p>Buying a coin where it is cheaper and selling it where it is priced higher.</p></details>
+  <details><summary>What is the difference between gross gap and net profit?</summary><p>Gross gap is the raw price difference. Net is what remains after trading, withdrawal and network fees.</p></details>
+  <details><summary>What are CEX and DEX?</summary><p>A CEX is an exchange run by a company that holds your deposits. A DEX is a smart contract you trade with from your own wallet.</p></details>
+  <details><summary>What is order book depth?</summary><p>How much is offered at each price. A thin book means a large order gets a worse average price.</p></details>
+  <details><summary>Is profit guaranteed?</summary><p>No. Prices can move, transfers can be delayed or paused, and slippage can turn a positive estimate into a loss.</p></details>
+  <details><summary>Do you need my API keys or funds?</summary><p>No. SoraSignals provides data and signals. You trade through your own accounts.</p></details>
+</section>
+
+<section class="wrap cta">
+  <h2>See which gaps survive the fees.</h2>
+  <a class="btn" href="https://sorasignals.com">Start free on SoraSignals</a>
+</section>
+</main>
+
+<footer class="wrap">
+  <p><b>SoraSignals</b>: crypto arbitrage data and signals.</p>
+  <nav aria-label="Footer"><a href="#scanner">Scanner</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="https://sorasignals.com">Main site</a></nav>
+  <p class="fine">Trading crypto carries risk of loss. This is information, not financial advice.<br>Concept landing page built for a hiring assignment. Not the official SoraSignals website.</p>
+</footer>
+</body>
+</html>
