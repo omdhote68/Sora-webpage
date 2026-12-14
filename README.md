@@ -2,7 +2,7 @@
 
 A redesigned landing page built for the SoraSignals hiring assignment. Not the official site.
 
-**Live link:** _add after deploying_
+**Live link:**(https://sora-webpage.vercel.app/)
 
 ## Stack
 Plain HTML, CSS and JavaScript. No build step and no framework, so it loads fast and every line is easy to explain.
